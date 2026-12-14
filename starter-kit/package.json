@@ -1,0 +1,12 @@
+{
+  "name": "brightwater-zerohash-starter-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend starter code for Brightwater's zerohash integration: signed REST client, the four flows, webhook checks and FIX order messages.",
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "test": "node test/run.js"
+  }
+}

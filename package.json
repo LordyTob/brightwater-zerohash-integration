@@ -1,0 +1,14 @@
+{
+  "name": "brightwater-zerohash-integration",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Brightwater Bank x zerohash integration demo: onboarding, AUTH funding and CLOB over FIX.",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "mkdir -p .test-out && node tests/e2e.js .test-out && node tests/money.js .test-out && node tests/phone.js .test-out",
+    "test:kit": "cd starter-kit && npm test"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.1.0"
+  }
+}
