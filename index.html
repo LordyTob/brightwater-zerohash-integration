@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brightwater crypto demo</title>
+<meta name="description" content="An interactive integration console for a bank launching crypto trading on zerohash, styled as a dark institutional trading terminal. Click through onboarding a customer, funding with USDC through AUTH, and trading ten USD pairs on a central limit order book over FIX, while a numbered sequence diagram traces every mocked API call, webhook and FIX message. Includes a watchlist, ten-level order book, depth chart, blotter, flow of funds and reference flow diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2v4c-3 0-3 2-6 2s-3-2-6-2-3 2-6 2z" fill="#85F382"/><path d="M2 9c3 0 3-2 6-2s3 2 6 2 3-2 6-2v3c-3 0-3 2-6 2s-3-2-6-2-3 2-6 2z" fill="#D5FDD3"/></svg>
+    <span><b>Brightwater</b><small>Digital assets · CLOB integration console</small></span>
+  </div>
+  <span class="env">CERT · mock data</span>
+  <div class="lights" id="lights"></div>
+  <span class="clock mono" id="clock"></span>
+  <div class="actions">
+    <button id="btnAuto" class="btn primary">Play all steps</button>
+    <button id="btnReset" class="btn">Reset</button>
+  </div>
+</header>
+
+<nav class="flows" id="rail" aria-label="Demo steps"></nav>
+<p class="step-note" id="stepNote"></p>
+
+<main class="grid-a">
+  <section class="device" aria-label="Customer's Brightwater app">
+    <div class="phone">
+      <div class="phone-status"><span>9:41</span><span class="notch"></span><span>5G</span></div>
+      <div class="screen" id="screen"></div>
+    </div>
+    <div class="scenario" id="scenario"></div>
+  </section>
+
+  <section class="panel trace" aria-label="Integration trace">
+    <div class="ph"><h2>Integration trace</h2><span class="legend"><i class="solid"></i>request or event <i class="dash"></i>response</span><span class="count mono" id="evCount"></span></div>
+    <div class="lanes" id="lanes"></div>
+    <div class="seq-wrap" id="seqWrap"><svg id="seq" role="img" aria-label="Live sequence diagram"></svg><div id="seqPad" aria-hidden="true"></div><div class="seq-empty" id="seqEmpty"><p>Press <b>Play all steps</b>, or tap <b>Turn on crypto trading</b> in the app. Each call is drawn and numbered here as it happens.</p></div></div>
+  </section>
+
+  <section class="panel insp" id="inspector" aria-live="polite"></section>
+</main>
+
+<section class="grid-b">
+  <div class="panel"><div class="ph"><h2>Watchlist</h2><span class="tag">US CLOB · USD quoted</span></div><div class="scroll"><table class="tbl" id="watch"></table></div></div>
+  <div class="panel"><div class="ph"><h2>Order book</h2><span class="tag" id="bookTag"></span></div><div id="book"></div></div>
+  <div class="panel"><div class="ph"><h2>Depth</h2><span class="tag">aggregated from MBO</span></div><div class="depth"><svg id="depth" role="img" aria-label="Depth chart"></svg></div><div class="stats" id="stats"></div></div>
+  <div class="panel"><div class="ph"><h2>Blotter</h2><span class="tag">order entry session</span></div><div class="scroll"><table class="tbl" id="blotter"></table></div></div>
+</section>
+
+<section class="grid-c">
+  <div class="panel"><div class="ph"><h2>Balances and flow of funds</h2><span class="tag" id="fundsTag"></span></div><div id="panelFunds"></div></div>
+  <div class="panel"><div class="ph"><h2>FIX market data feed</h2><span class="tag">35=X · newest first</span></div><div id="panelFeed"></div></div>
+</section>
+
+<section class="ref">
+  <div class="ref-head">
+    <div><h2>Flow reference</h2><p>Each flow as a numbered sequence diagram, with every step in the table beside it. Onboarding, Funding and Trading follow the deck's steps; Bank cash and Flow of funds are demo extras. <span class="tag2" id="refFrom"></span></p></div>
+    <div class="ref-tools"><div class="seg" id="refTabs" role="tablist"></div><button class="btn light" id="btnMermaid">Copy as Mermaid</button></div>
+  </div>
+  <div class="ref-scroll" id="refCards"></div>
+  <p class="st-legend"><span><i class="solid"></i>request or event</span><span><i class="dash"></i>response</span><span>Numbers match the table.</span></p>
+</section>
+
+<section class="notes">
+  <div>
+    <h2>Assumptions in this demo</h2>
+    <ul id="assumptions">
+      <li>All responses are mocked in the browser. No call leaves the page, and keys, tokens and hashes are fake.</li>
+      <li>Brightwater runs a fully disclosed model: each customer becomes a zerohash participant with their own participant code and CLOB account.</li>
+      <li>Funding follows <strong>Option 1</strong>, zerohash's default for Account Funding: converted USD lands in Brightwater's platform account, Brightwater pays the conversion fee and gets one batched fiat settlement a day, then credits the customer's <strong>prefunded</strong> CLOB account with <code>POST /transfers</code> from its float. zerohash credit-checks orders against that balance. Option 2 (USD left in the customer's account) is explained in the inspector. Which model Brightwater uses is a decision for kickoff.</li>
+      <li>Funding from Brightwater Cash is a debit on Brightwater's own ledger, then <code>POST /transfers</code> from its float to the customer. No zerohash SDK is involved.</li>
+      <li>The SDK sheets on the phone are mock-ups that follow the public docs. The real SDK loads its screens from zerohash and needs a token made with zerohash test API keys on a server, which a static page cannot do.</li>
+      <li><code>POST /clob/accounts</code> returns <em>202 Accepted</em> without a documented body. FIX tag 1 (Account) follows the documented format <code>firms/[platform code]/accounts/[account label]</code>.</li>
+      <li>Tidewell Exchange and Larkspur Wallet come from the brief and are shown as planned for launch: they are the connections promised for Brightwater's launch (Part 3 covers their delay), so the test environment funds from another connection. The demo funds from Harbor Exchange, a made-up name, as are Northpeak Wallet and the customer. AUTH's real network lists 600+ connections.</li>
+      <li>Deposit limits use the Fund defaults ($1 minimum, $250,000 maximum, configurable). zerohash's settlement prices are not public, so the ±60% band is centred on the same mark price the books open at.</li>
+      <li>Webhook fields follow the zerohash references, with the documented <code>x-zh-hook-payload-type</code> and <code>x-zh-hook-notification-id</code> headers; the payload-type values for the participant and Account Funding webhooks are illustrative. Account labels (<code>general</code> for Brightwater's platform account, <code>float</code> for its float, <code>bw-…</code> for each customer), the 20 bps conversion fee and the 0.20% commission on fills are illustrative, not zerohash pricing. Payloads show Ethereum as an example network.</li>
+      <li>The SDK code is the web SDK (<code>zh-web-sdk</code>, with <code>userOnboardingJWT</code> and <code>fundJWT</code>). In the iOS and Android apps, Brightwater would use zerohash's native SDKs; the WebView integration is deprecated.</li>
+      <li>Launch instruments: 10 of the 60+ USD pairs on zerohash's US CLOB (ticks and quantity precision from Supported Instruments). Prices open at CoinDesk's USD price for each coin on 13 December 2026 (BTC $48,061.83), hard-coded rather than live; the books then move randomly around them. One market data session and one order entry session carry every symbol.</li>
+      <li>Order entry uses zerohash's New Order Single fields (50, 1, 11, 22, 38, 40, 44, 48, 54, 55, 59, 60). Market data uses the documented V, W and X flow with market-by-order entries, shown in the app as 10 price levels a side.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Docs used</h2>
+    <ul class="docs" id="docs"></ul>
+  </div>
+</section>
+
+<script src="js/fix.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/orderbook.js"></script>
+<script src="js/seq.js"></script>
+<script src="js/reference.js"></script>
+<script src="js/mock-api.js"></script>
+<script src="js/core.js"></script>
+<script src="js/flows/1-onboarding.js"></script>
+<script src="js/flows/2-funding.js"></script>
+<script src="js/flows/3-trading.js"></script>
+<script src="js/flows/4-flow-of-funds.js"></script>
+<script src="js/ui/phone.js"></script>
+<script src="js/ui/panels.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
